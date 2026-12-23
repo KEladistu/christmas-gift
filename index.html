@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For Jony, Christmas 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@300;400;600&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column. Locked = wrapped gift box; opened = voucher booklet (tear-off tickets), then two countdown panels. Single dark "night of Christmas" look. */
+:root{
+  --bg:#1a1029; --bg2:#251740; --fg:#f3ecff; --muted:#b9a8d6;
+  --violet:#7a4fd0; --lilac:#b79cf2; --pink:#f29bbf; --berry:#e0303f; --gold:#f7c948; --leaf:#7fae8a;
+  --paper:#fff6e9; --ink:#2a1840;
+  --display:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Caveat","Comic Sans MS",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+img{max-width:100%}
+html,body{min-height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg) 70%) fixed,var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;padding:32px 16px 48px;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;width:100%}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.05}
+h2{font-size:clamp(1.3rem,4.5vw,1.8rem)}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;color:var(--muted);font-weight:600}
+.hand{font-family:var(--hand);font-size:1.6rem;color:var(--pink);line-height:1.2}
+p{margin:0;max-width:56ch}
+.num{font-variant-numeric:tabular-nums}
+
+/* gift */
+.gift{position:relative;width:min(260px,70vw);aspect-ratio:1;max-width:100%;margin-top:30px;cursor:default;border:0;background:none;padding:0;color:inherit}
+.gift.ready{cursor:pointer;animation:wiggle 2.4s ease-in-out infinite}
+.gift:focus-visible{outline:3px dashed var(--gold);outline-offset:10px;border-radius:12px}
+.box{position:absolute;inset:28% 6% 0 6%;background:var(--violet);border-radius:10px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.18)}
+.lid{position:absolute;left:0;right:0;top:16%;height:18%;background:var(--lilac);border-radius:10px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15);transition:transform .7s cubic-bezier(.5,-0.4,.4,1.4),opacity .7s}
+.ribbon-v{position:absolute;left:44%;width:12%;top:16%;bottom:0;background:var(--berry)}
+.bow{position:absolute;left:50%;top:2%;width:44%;height:18%;transform:translateX(-50%)}
+.bow::before,.bow::after{content:"";position:absolute;top:0;width:48%;height:100%;border:10px solid var(--berry);border-radius:50% 50% 10% 50%}
+.bow::before{left:0;transform:rotate(-20deg)}
+.bow::after{right:0;transform:scaleX(-1) rotate(-20deg)}
+.gift.open .lid,.gift.open .bow,.gift.open .ribbon-v{transform:translateY(-140%) rotate(-18deg);opacity:0}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-4deg)}88%{transform:rotate(4deg)}92%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+
+.clock{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.unit{background:rgba(255,255,255,.06);border:1px solid rgba(183,156,242,.25);border-radius:12px;padding:10px 12px;min-width:68px}
+.unit b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,6vw,2.4rem);line-height:1;font-variant-numeric:tabular-nums}
+.unit span{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+
+#reveal{animation:rise .9s ease both}
+@keyframes rise{from{transform:translateY(24px);opacity:.2}to{transform:none;opacity:1}}
+
+/* vouchers */
+.group-label{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px}
+.group-label::before,.group-label::after{content:"";flex:1;height:1px;background:rgba(183,156,242,.3)}
+.vouchers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;width:100%}
+.v{position:relative;display:flex;background:var(--paper);color:var(--ink);border-radius:14px;text-align:left;min-width:0;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s,filter .25s}
+.v::before,.v::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--bg);right:calc(118px - 11px)}
+.v::before{top:-11px}.v::after{bottom:-11px}
+.v-main{flex:1;padding:16px 16px 14px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.v-kind{font-size:.68rem;text-transform:uppercase;letter-spacing:.16em;font-weight:600;color:var(--violet)}
+.v.unli .v-kind{color:var(--berry)}
+.v-title{font-family:var(--display);font-size:1.15rem;line-height:1.15;text-wrap:balance}
+.v-detail{font-size:.88rem;color:#6a5a80}
+.v-stub{width:118px;flex:none;border-left:2px dashed rgba(42,24,64,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 10px;text-align:center}
+.v-count{font-family:var(--display);font-size:1.9rem;line-height:1;color:var(--violet)}
+.v.unli .v-count{color:var(--berry);font-size:2.2rem}
+.v-count small{display:block;font-family:var(--body);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#6a5a80;margin-top:4px}
+.claim{font:600 .85rem var(--body);border:0;border-radius:999px;padding:8px 14px;background:var(--violet);color:#fff;cursor:pointer;transition:background .2s,transform .1s}
+.v.unli .claim{background:var(--berry)}
+.claim:hover{transform:translateY(-1px)}
+.claim:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.claim.confirm{background:var(--gold);color:var(--ink)}
+.stamp{display:none;position:absolute;top:50%;left:42%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid var(--berry);color:var(--berry);font-family:var(--display);font-size:1.4rem;padding:2px 14px;border-radius:8px;background:rgba(255,246,233,.85);white-space:nowrap;pointer-events:none}
+.v.claimed .stamp{display:block;animation:stamp .35s cubic-bezier(.3,1.6,.5,1) both}
+.v.claimed.once{filter:saturate(.55)}
+.v.claimed.once .claim{display:none}
+.v.claimed.unli .stamp{border-color:var(--violet);color:var(--violet)}
+.claimed-at{font-size:.72rem;color:#6a5a80}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0}}
+.sync{font-size:.8rem;color:var(--muted)}
+
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;width:100%}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(183,156,242,.22);border-radius:18px;padding:22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;min-width:0}
+.panel.ph{border-color:rgba(242,155,191,.35)}
+.where{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--lilac)}
+.ph .dot{background:var(--pink)}
+.now{font-size:.85rem;color:var(--muted)}
+.big{font-family:var(--display);font-size:clamp(3.4rem,14vw,5rem);line-height:.9;color:var(--gold)}
+.ph .big{color:var(--pink)}
+.progress{width:100%;display:flex;flex-direction:column;gap:8px}
+.bar{height:14px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));border-radius:999px;transition:width 1s}
+.ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.note{color:var(--muted);font-size:.9rem}
+
+.petal{position:fixed;top:-20px;width:12px;height:12px;border-radius:60% 0;pointer-events:none;z-index:5;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(26,16,41,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(183,156,242,.25)}
+.nav a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:48px;justify-content:center;border-radius:12px;color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:600;-webkit-tap-highlight-color:transparent}
+.nav a span{font-size:1.25rem;line-height:1}
+.nav a:active,.nav a:focus-visible{background:rgba(183,156,242,.15);color:var(--fg);outline:none}
+body.has-nav{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html{scroll-behavior:smooth}
+[id^="sec-"]{scroll-margin-top:16px}
+.test-tools{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:20px;padding:16px;border:1px dashed rgba(183,156,242,.4);border-radius:14px;width:100%}
+.reset{font:600 .95rem var(--body);min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--berry);background:transparent;color:var(--fg);cursor:pointer}
+.reset.confirm{background:var(--berry)}
+
+/* record player */
+.player{width:min(460px,100%);display:flex;align-items:center;gap:clamp(12px,4vw,22px);background:linear-gradient(160deg,#5b3b8f,#3a2560);border-radius:22px;padding:clamp(14px,4vw,22px);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12)}
+.controls{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.play{width:clamp(58px,17vw,74px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:var(--pink);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 0 #b8607f,0 10px 20px rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #b8607f,0 4px 10px rgba(0,0,0,.35)}
+.play:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.play svg{width:42%;height:42%;fill:currentColor}
+.play-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--lilac);font-weight:600}
+.deck{position:relative;flex:1;min-width:0;aspect-ratio:1;max-width:100%}
+.platter{position:absolute;inset:4%;border-radius:50%;background:#140b20;box-shadow:0 0 0 4px #2a1a40,0 8px 20px rgba(0,0,0,.5)}
+.record{position:absolute;inset:7%;border-radius:50%;background:repeating-radial-gradient(circle,#161018 0 2px,#221a28 2px 4px);display:grid;place-items:center;animation:spin 2.2s linear infinite;animation-play-state:paused}
+.record::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.12) 50deg,transparent 70deg 210deg,rgba(255,255,255,.08) 225deg,transparent 245deg)}
+.label{width:36%;aspect-ratio:1;border-radius:50%;background:var(--violet);display:grid;place-items:center;text-align:center;font-family:var(--hand);font-size:clamp(.8rem,3.2vw,1.05rem);color:#fff;line-height:1;position:relative;z-index:1;box-shadow:inset 0 0 0 4px var(--lilac)}
+.label::after{content:"";position:absolute;width:10%;aspect-ratio:1;border-radius:50%;background:#140b20}
+.label span{transform:translateY(-55%)}
+.playing .record{animation-play-state:running}
+.arm{position:absolute;top:2%;right:2%;width:12%;aspect-ratio:1;border-radius:50%;background:#cfc3e6;box-shadow:0 3px 8px rgba(0,0,0,.4);transform-origin:50% 50%;transform:rotate(-28deg);transition:transform .8s cubic-bezier(.4,1.4,.5,1);z-index:2}
+.arm::before{content:"";position:absolute;left:42%;top:50%;width:16%;height:430%;background:#cfc3e6;border-radius:4px;transform-origin:top}
+.arm::after{content:"";position:absolute;left:24%;top:510%;width:52%;height:70%;background:var(--gold);border-radius:3px}
+.playing .arm{transform:rotate(4deg)}
+.now-playing{font-size:.85rem;color:var(--muted);min-height:1.3em}
+@keyframes spin{to{transform:rotate(360deg)}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.claim{min-height:44px;min-width:110px;font-size:.95rem}
+
+/* hidden vouchers */
+.v.mystery{background:repeating-linear-gradient(135deg,#3a2560 0 14px,#33204f 14px 28px);color:var(--fg);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 2px rgba(247,201,72,.35)}
+.v.mystery .v-kind{color:var(--gold)}
+.v.mystery .v-detail,.v.mystery .v-count small{color:var(--muted)}
+.v.mystery .v-stub{border-left-color:rgba(247,201,72,.35)}
+.v.mystery .v-count{color:var(--gold)}
+.v.mystery .v-title{filter:blur(0)}
+.lockpill{display:inline-flex;align-items:center;gap:6px;background:rgba(247,201,72,.15);color:var(--gold);border:1px solid rgba(247,201,72,.4);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600}
+.mystery-wrap{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+
+@media (max-width:520px){
+  body{padding:20px 14px 40px;font-size:15px}
+  .wrap{gap:22px}
+  .vouchers{gap:18px}
+  .v{flex-direction:column}
+  .v::before,.v::after{right:auto;top:auto;bottom:auto;left:-11px;top:calc(100% - 76px)}
+  .v::after{left:auto;right:-11px}
+  .v-main{padding:16px 18px 12px}
+  .v-title{font-size:1.25rem}
+  .v-stub{width:auto;flex-direction:row;justify-content:space-between;border-left:0;border-top:2px dashed rgba(42,24,64,.25);padding:12px 18px;height:76px}
+  .v.mystery .v-stub{border-top-color:rgba(247,201,72,.35)}
+  .v-count{display:flex;align-items:baseline;gap:8px;font-size:1.6rem}
+  .v-count small{margin:0}
+  .stamp{left:50%;top:40%;font-size:1.25rem}
+  .unit{min-width:58px;padding:8px 8px}
+  .panel{padding:18px 12px}
+  .gift{width:min(220px,64vw)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+  <section id="locked" class="wrap" style="gap:20px">
+    <span class="eyebrow">A gift for Jony</span>
+    <h1>Don't peek yet</h1>
+    <p class="hand" id="lockMsg">This opens on Christmas Day.</p>
+    <button class="gift" id="gift" aria-label="Wrapped gift" disabled>
+      <div class="box"></div>
+      <div class="ribbon-v"></div>
+      <div class="lid"></div>
+      <div class="bow"></div>
+    </button>
+    <div id="xmasWrap">
+      <p class="eyebrow" style="margin:0 auto 10px">Unlocks Dec 25, 12:00 AM Orlando time</p>
+      <div class="clock" id="xmasClock"></div>
+    </div>
+  </section>
+
+  <section id="reveal" class="wrap" hidden>
+    <span class="eyebrow">Merry Christmas, Jony</span>
+    <div class="player" id="sec-music">
+      <div class="controls">
+        <button class="play" id="playBtn" type="button" aria-label="Play stupid song">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+        </button>
+        <span class="play-label" id="playLabel">Play</span>
+      </div>
+      <div class="deck">
+        <div class="platter"></div>
+        <div class="record"><div class="label"><span>stupid<br>song</span></div></div>
+        <div class="arm"></div>
+      </div>
+      <audio id="song" src="stupid-song.mp3" preload="none" loop></audio>
+    </div>
+    <p class="now-playing" id="nowPlaying">Tap play for a song from me 🎶</p>
+
+    <h1 id="sec-vouchers">Your love voucher booklet</h1>
+    <p>Tap a voucher to claim it. The one-time ones can only be used once, so pick your moment. The unli ones never run out.</p>
+    <p class="sync" id="sync">Loading your vouchers…</p>
+
+    <div class="group-label eyebrow">Cooked by me · one time each</div>
+    <div class="vouchers" id="onceList"></div>
+
+    <div class="group-label eyebrow">Unli · good forever</div>
+    <div class="vouchers" id="unliList"></div>
+
+    <div class="group-label eyebrow" id="sec-hidden">Hidden vouchers · surprise</div>
+    <div class="mystery-wrap">
+      <span class="lockpill">🔒 Will be available on February 1</span>
+      <div class="vouchers" id="mysteryList"></div>
+    </div>
+
+    <h2 style="margin-top:20px" id="sec-home">Until you fly home</h2>
+    <div class="panels">
+      <div class="panel">
+        <div class="where"><span class="dot"></span>Orlando, Florida</div>
+        <div class="now num" id="nowOrl"></div>
+        <div class="big num" id="orlDays">–</div>
+        <div class="eyebrow">days left in Orlando</div>
+        <div class="clock" id="orlClock"></div>
+        <div class="note">Countdown to Jan 31, 2027 · 12:00 AM (Eastern Time)</div>
+      </div>
+      <div class="panel ph">
+        <div class="where"><span class="dot"></span>Philippines</div>
+        <div class="now num" id="nowPh"></div>
+        <div class="big num" id="phDays">–</div>
+        <div class="eyebrow">days until you're home</div>
+        <div class="clock" id="phClock"></div>
+        <div class="note">Countdown to Feb 1, 2027 · 12:00 AM (Philippine Time)</div>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="ends"><span>Christmas</span><span id="pct" class="num"></span><span>Jan 31 · going home</span></div>
+      <div class="bar"><div class="fill" id="fill" style="width:0"></div></div>
+    </div>
+
+    <p class="hand" style="margin-top:8px;font-size:1.9rem">I love you always, love!<br>Merry Christmas! 🎄💜</p>
+
+    <div class="test-tools" id="testTools" hidden>
+      <span class="eyebrow">Testing only · Jony won't see this</span>
+      <button class="reset" id="resetBtn" type="button">Reset all voucher claims</button>
+      <span class="sync" id="resetMsg"></span>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="nav" hidden aria-label="Sections">
+  <a href="#sec-music"><span>🎵</span>Music</a>
+  <a href="#sec-vouchers"><span>🎟️</span>Vouchers</a>
+  <a href="#sec-hidden"><span>🔒</span>Surprise</a>
+  <a href="#sec-home"><span>✈️</span>Countdown</a>
+</nav>
+
+<script>
+const UNLOCK  = new Date("2026-12-25T00:00:00-05:00"); // Christmas, Orlando (EST)
+const DEPART  = new Date("2027-01-31T00:00:00-05:00"); // last day in Orlando (EST)
+const ARRIVE  = new Date("2027-02-01T00:00:00+08:00"); // home in the Philippines (PHT)
+const preview = location.hash === "#preview";
+
+const VOUCHERS = [
+  {id:"steak",     kind:"once", title:"Steak dinner",         detail:"Steak with potatoes, rosemary and garlic rice, cooked by me"},
+  {id:"spaghetti", kind:"once", title:"Spaghetti night",      detail:"A big plate of my spaghetti, cooked just for you"},
+  {id:"sinigang",  kind:"once", title:"Sinigang",             detail:"A warm pot of sinigang, cooked by me"},
+  {id:"driving",   kind:"unli", title:"Driver on call",       detail:"Rides to work for Jony and Orca, any day you need"},
+  {id:"sweet",     kind:"unli", title:"Sweet boyfriend",      detail:"Extra sweetness, whenever you want it"},
+  {id:"understanding", kind:"unli", title:"Understanding when we fight", detail:"I'll listen, stay calm and work it out with you"},
+  {id:"forever",   kind:"unli", title:"Love you forever",     detail:"My promise to love you forever"},
+  {id:"kakampi",   kind:"unli", title:"Forever your kakampi", detail:"Always on your side, no matter what"},
+];
+
+const $ = id => document.getElementById(id);
+const state = {};            // id -> {claimed, claimedAt}
+const dateFmt = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric"});
+
+function buildVouchers(){
+  for (const v of VOUCHERS){
+    const el = document.createElement("article");
+    el.className = "v " + v.kind;
+    el.id = "v-" + v.id;
+    el.innerHTML = `
+      <div class="v-main">
+        <span class="v-kind">${v.kind==="once" ? "1 voucher" : "Unli voucher"}</span>
+        <span class="v-title"></span>
+        <span class="v-detail"></span>
+        <span class="claimed-at"></span>
+      </div>
+      <div class="v-stub">
+        <div class="v-count">${v.kind==="once" ? "1×" : "∞"}<small>${v.kind==="once" ? "one use" : "unlimited"}</small></div>
+        <button class="claim" type="button" id="btn-${v.id}">Claim</button>
+      </div>
+      <div class="stamp"></div>`;
+    el.querySelector(".v-title").textContent = v.title;
+    el.querySelector(".v-detail").textContent = v.detail;
+    $(v.kind==="once" ? "onceList" : "unliList").appendChild(el);
+    el.querySelector(".claim").addEventListener("click", e => onClaim(v, e.currentTarget));
+  }
+  for (let i=1;i<=3;i++){
+    const el = document.createElement("article");
+    el.className = "v mystery";
+    el.innerHTML = `
+      <div class="v-main">
+        <span class="v-kind">Hidden voucher #${i}</span>
+        <span class="v-title">? ? ? ? ?</span>
+        <span class="v-detail">A surprise. Come back on February 1 to find out.</span>
+      </div>
+      <div class="v-stub">
+        <div class="v-count">?<small>surprise</small></div>
+        <span class="lockpill">🔒 Feb 1</span>
+      </div>`;
+    $("mysteryList").appendChild(el);
+  }
+  renderVouchers();
+}
+
+function renderVouchers(){
+  for (const v of VOUCHERS){
+    const el = $("v-" + v.id), s = state[v.id];
+    const claimed = !!(s && s.claimed);
+    el.classList.toggle("claimed", claimed);
+    el.querySelector(".stamp").textContent = v.kind==="once" ? "Claimed" : "Claimed: Unlimited";
+    el.querySelector(".claimed-at").textContent = claimed && s.claimedAt ? "Claimed " + dateFmt.format(new Date(s.claimedAt)) : "";
+    const btn = el.querySelector(".claim");
+    if (v.kind==="unli") btn.textContent = claimed ? "Use again" : "Claim";
+  }
+}
+
+let db = null;
+async function onClaim(v, btn){
+  if (state[v.id]?.claimed && v.kind==="once") return;
+  // one-time vouchers ask for a second tap so they aren't used by accident
+  if (v.kind==="once" && !btn.classList.contains("confirm")){
+    btn.classList.add("confirm"); btn.textContent = "Tap to confirm";
+    setTimeout(()=>{ if (!state[v.id]?.claimed){ btn.classList.remove("confirm"); btn.textContent = "Claim"; } }, 4000);
+    return;
+  }
+  btn.classList.remove("confirm");
+  const rec = {claimed:true, claimedAt: Date.now()};
+  state[v.id] = rec; renderVouchers(); petals(18);
+  saveLocal();
+  if (db){
+    try { await db.collection("vouchers").doc(v.id).set(rec); }
+    catch(e){ $("sync").textContent = "Couldn't save to the shared booklet just now. It's saved on this device."; }
+  }
+}
+
+function saveLocal(){ try{ localStorage.setItem("jony-vouchers", JSON.stringify(state)); }catch(e){} }
+function loadLocal(){ try{ Object.assign(state, JSON.parse(localStorage.getItem("jony-vouchers")||"{}")); }catch(e){} }
+
+async function connectDb(){
+  db = await window.claude?.use?.("db").catch(()=>null) ?? null;
+  if (!db){ $("sync").textContent = "Claims are saved on this device."; return; }
+  const timer = setTimeout(()=>{ $("sync").textContent = "Can't reach the shared booklet yet. Claims made now are kept on this device."; }, 10000);
+  db.collection("vouchers").onSnapshot(snap => {
+    for (const d of snap.docs){ const x = d.data(); if (x && x.claimed) state[d.id] = {claimed:true, claimedAt:x.claimedAt}; }
+    if (!snap.metadata?.fromCache){ clearTimeout(timer); $("sync").textContent = "Claims are saved, and you can see them on any device."; }
+    renderVouchers();
+  }, () => { clearTimeout(timer); $("sync").textContent = "Claims are saved on this device."; });
+}
+
+/* gift + countdowns */
+const fmt = tz => new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit"});
+const fOrl = fmt("America/New_York"), fPh = fmt("Asia/Manila");
+function parts(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}; }
+function renderClock(el,p,withDays=true){
+  const u=(v,l)=>`<div class="unit"><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`;
+  el.innerHTML=(withDays?u(p.d,"days"):"")+u(p.h,"hrs")+u(p.m,"min")+u(p.s,"sec");
+}
+let opened=false;
+function open(){
+  if(opened) return; opened=true;
+  $("gift").classList.add("open"); petals(40);
+  setTimeout(()=>{ $("locked").hidden=true; $("reveal").hidden=false; $("nav").hidden=false; document.body.classList.add("has-nav"); window.scrollTo(0,0); },750);
+}
+$("gift").addEventListener("click",()=>{ if(!$("gift").disabled) open(); });
+function petals(n){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors=["#b79cf2","#7a4fd0","#f29bbf","#e0303f","#f7c948"];
+  for(let i=0;i<n;i++){
+    const p=document.createElement("i"); p.className="petal";
+    p.style.left=Math.random()*100+"vw"; p.style.background=colors[i%colors.length];
+    p.style.animationDuration=2.5+Math.random()*2.5+"s"; p.style.animationDelay=Math.random()*.8+"s";
+    document.body.appendChild(p); setTimeout(()=>p.remove(),6000);
+  }
+}
+function tick(){
+  const now=new Date();
+  if(!opened){
+    if(preview||now>=UNLOCK){
+      $("gift").disabled=false; $("gift").classList.add("ready");
+      $("gift").setAttribute("aria-label","Open your gift");
+      $("lockMsg").textContent="It's Christmas! Tap the gift to open it.";
+      $("xmasWrap").hidden=true;
+    } else renderClock($("xmasClock"),parts(UNLOCK-now));
+  }
+  $("nowOrl").textContent="Now: "+fOrl.format(now);
+  $("nowPh").textContent="Now: "+fPh.format(now);
+  const o=parts(DEPART-now), p=parts(ARRIVE-now);
+  $("orlDays").textContent=o.d; renderClock($("orlClock"),o,false);
+  $("phDays").textContent=ARRIVE<=now?"🏠":p.d; renderClock($("phClock"),p,false);
+  const pct=Math.min(100,Math.max(0,(now-UNLOCK)/(DEPART-UNLOCK)*100));
+  $("fill").style.width=pct.toFixed(1)+"%"; $("pct").textContent=Math.round(pct)+"%";
+}
+
+/* record player */
+const song = $("song"), PLAY = '<path d="M7 4v16l13-8z"/>', PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+function setPlaying(on){
+  $("sec-music").classList.toggle("playing", on);
+  $("playIcon").innerHTML = on ? PAUSE : PLAY;
+  $("playLabel").textContent = on ? "Pause" : "Play";
+  $("playBtn").setAttribute("aria-label", on ? "Pause stupid song" : "Play stupid song");
+  $("nowPlaying").textContent = on ? "Now playing: stupid song, Olivia Rodrigo" : "Tap play for a song from me 🎶";
+}
+$("playBtn").addEventListener("click", () => {
+  if (song.paused){
+    $("nowPlaying").textContent = "Loading…";
+    song.play().then(()=>setPlaying(true)).catch(()=>{ $("nowPlaying").textContent = "The song couldn't play. Tap play to try again."; });
+  } else { song.pause(); setPlaying(false); }
+});
+
+/* nav links scroll without changing the URL hash (keeps #preview intact) */
+document.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  document.querySelector(a.getAttribute("href")).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}));
+
+/* test reset: only shown with #preview */
+if (preview) $("testTools").hidden = false;
+$("resetBtn").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains("confirm")){
+    b.classList.add("confirm"); b.textContent = "Tap again to reset everything";
+    setTimeout(()=>{ b.classList.remove("confirm"); b.textContent = "Reset all voucher claims"; }, 4000);
+    return;
+  }
+  b.classList.remove("confirm"); b.textContent = "Reset all voucher claims";
+  for (const k of Object.keys(state)) delete state[k];
+  saveLocal(); renderVouchers();
+  let failed = false;
+  if (db){ for (const v of VOUCHERS){ try{ await db.collection("vouchers").doc(v.id).delete(); }catch(err){ failed = true; } } }
+  $("resetMsg").textContent = failed ? "Reset on this device, but the shared booklet couldn't be cleared." : "All vouchers are unclaimed again.";
+});
+
+loadLocal(); buildVouchers(); connectDb();
+tick(); setInterval(tick,1000);
+</script>
